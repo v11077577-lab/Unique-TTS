@@ -97,7 +97,7 @@ jobs:
         run: |
           cat > /tmp/rebuild.py <<'PY'
           #!/usr/bin/env python3
-          """Rebuild a real Gradle project tree out of a flat, structure-less zip.
+          """Rebuild a real Gradle  project tree out of a flat, structure-less zip.
 
           The zip was made by zipping the *contents* of a project folder, so every file
           landed at the archive root and every folder name was lost.  This script puts
@@ -132,7 +132,7 @@ jobs:
           NEW_PKG = "com.unique.tts"
           OLD_UND = OLD_PKG.replace(".", "_")
           NEW_UND = NEW_PKG.replace(".", "_")
-          NEW_NAME = "Unique TTS"
+          NEW_NAME = "Hidden TTS"
 
           TEXT_EXT = (".kt", ".xml", ".kts", ".c", ".h", ".pro", ".toml", ".properties",
                       ".java", ".gradle", ".txt", ".md")
@@ -195,7 +195,7 @@ jobs:
           for base, _dirs, files in os.walk(WORK):
               for name in files:
                   full = os.path.join(base, name)
-                  src_files.append((os.path.relpath(full, WORK).replace(os.sep, "/"), full))
+                   src_files.append((os.path.relpath(full, WORK).replace(os.sep, "/"), full))
           if not src_files:
               fail("The zip is empty.")
           say("Files in the zip: %d" % len(src_files))
@@ -281,7 +281,7 @@ jobs:
                   is_test = (name.endswith("Test.kt") or "org.junit" in text
                              or "androidx.test" in text)
                   base = TEST if is_test else MAIN
-                  put(full, "%s/kotlin/%s/%s" % (os.path.relpath(base, ROOT).replace(os.sep, "/"),
+                  put(full, "%s/kotlin/%s/%s" % (os.path.relpath(base,  ROOT).replace(os.sep, "/"),
                                                  pkg.replace(".", "/"), name),
                       "test by package" if is_test else "by package")
                   claim(rel)
@@ -365,7 +365,7 @@ jobs:
               "settings.gradle.kts",
               "build.gradle.kts",
               "app/build.gradle.kts",
-              "gradle/wrapper/gradle-wrapper.jar",
+               "gradle/wrapper/gradle-wrapper.jar",
               "gradle/wrapper/gradle-wrapper.properties",
               "gradlew",
               "app/src/main/AndroidManifest.xml",
@@ -446,374 +446,5 @@ jobs:
       - name: Put "Unique TTS" in every line the app shows
         run: |
           cat > /tmp/brand.py <<'PY'
-          #!/usr/bin/env python3
-          """Rewrite the app's own name everywhere it is shown to a person.
-
-          The rebuild step already sets app_name and engine_name. Every other visible
-          string still said "Free eloquence TTS" or "Eloquence Settings", which is what
-          the home screen, the welcome screens and About read out. This fixes them and
-          leaves exactly one honest credit to the open-source Eloquence engine.
-          """
-          import base64
-          import io
-          import os
-          import sys
-
-          LINKS = "cGFja2FnZSBjb20udW5pcXVlLnR0cwoKaW1wb3J0IGFuZHJvaWQuYXBwLkFjdGl2aXR5CmltcG9ydCBhbmRyb2lkLmNvbnRlbnQuQWN0aXZpdHlOb3RGb3VuZEV4Y2VwdGlvbgppbXBvcnQgYW5kcm9pZC5jb250ZW50LkNvbnRleHQKaW1wb3J0IGFuZHJvaWQuY29udGVudC5JbnRlbnQKaW1wb3J0IGFuZHJvaWQubmV0LlVyaQoKaW50ZXJuYWwgZnVuIHN0YXJ0Rmlyc3QoY29udGV4dDogQ29udGV4dCwgY2FuZGlkYXRlczogTGlzdDxJbnRlbnQ+KTogQm9vbGVhbiB7CgoJdmFsIG5ld1Rhc2sgPSBjb250ZXh0ICFpcyBBY3Rpdml0eQoJZm9yIChjYW5kaWRhdGUgaW4gY2FuZGlkYXRlcykgewoJCXRyeSB7CgkJCWlmIChuZXdUYXNrKSBjYW5kaWRhdGUuYWRkRmxhZ3MoSW50ZW50LkZMQUdfQUNUSVZJVFlfTkVXX1RBU0spCgkJCWNvbnRleHQuc3RhcnRBY3Rpdml0eShjYW5kaWRhdGUpCgkJCXJldHVybiB0cnVlCgkJfSBjYXRjaCAobm90aGluZzogQWN0aXZpdHlOb3RGb3VuZEV4Y2VwdGlvbikgewoKCQl9IGNhdGNoIChyZWZ1c2VkOiBTZWN1cml0eUV4Y2VwdGlvbikgewoKCQl9Cgl9CglyZXR1cm4gZmFsc2UKfQoKb2JqZWN0IEV4dGVybmFsTGlua3MgewoKCWNvbnN0IHZhbCBXSEFUU0FQUF9DSEFOTkVMID0gImh0dHBzOi8vd2hhdHNhcHAuY29tL2NoYW5uZWwvMDAyOVZiN2VveUhINUpNOE9WTFpGTjJHIgoJY29uc3QgdmFsIFdIQVRTQVBQX0dST1VQID0gImh0dHBzOi8vY2hhdC53aGF0c2FwcC5jb20vSkFyaVZ1S3l0NDRJWlROcjdSZ3BodSIKCWNvbnN0IHZhbCBZT1VUVUJFX0NIQU5ORUwgPSAiaHR0cHM6Ly93d3cueW91dHViZS5jb20vQHZpc2hhbHRlY2hub2xvZ3lmb3JibGluZCIKCglmdW4gd2hhdHNBcHBXYXlzKCk6IExpc3Q8SW50ZW50PiA9IGxpc3RPZih2aWV3KFdIQVRTQVBQX0NIQU5ORUwpKQoKCWZ1biB0ZWxlZ3JhbVdheXMoKTogTGlzdDxJbnRlbnQ+ID0gbGlzdE9mKHZpZXcoV0hBVFNBUFBfR1JPVVApKQoKCWZ1biBlbWFpbFdheXMoc3ViamVjdDogU3RyaW5nKTogTGlzdDxJbnRlbnQ+ID0gbGlzdE9mKHZpZXcoWU9VVFVCRV9DSEFOTkVMKSkKCglmdW4gd2hhdHNBcHAoY29udGV4dDogQ29udGV4dCk6IEJvb2xlYW4gPSBzdGFydEZpcnN0KGNvbnRleHQsIHdoYXRzQXBwV2F5cygpKQoKCWZ1biB0ZWxlZ3JhbShjb250ZXh0OiBDb250ZXh0KTogQm9vbGVhbiA9IHN0YXJ0Rmlyc3QoY29udGV4dCwgdGVsZWdyYW1XYXlzKCkpCgoJZnVuIGVtYWlsKGNvbnRleHQ6IENvbnRleHQsIHN1YmplY3Q6IFN0cmluZyk6IEJvb2xlYW4gPQoJCXN0YXJ0Rmlyc3QoY29udGV4dCwgZW1haWxXYXlzKHN1YmplY3QpKQoKCXByaXZhdGUgZnVuIHZpZXcodXJpOiBTdHJpbmcpID0gSW50ZW50KEludGVudC5BQ1RJT05fVklFVywgVXJpLnBhcnNlKHVyaSkpCn0K"
-
-          P = "app/src/main/res/values/strings.xml"
-          if not os.path.exists(P):
-              print("::error::" + P + " is missing from the rebuilt tree")
-              sys.exit(1)
-
-          REPL = [
-              ("Welcome to Free eloquence TTS", "Welcome to Unique TTS"),
-              ("Free alternative to paid eloquence TTS.",
-               "Free, open-source text to speech for Android."),
-              ("Choose Free eloquence TTS as default TTS in system settings.",
-               "Choose Unique TTS as default TTS in system settings."),
-              ("Free eloquence TTS running", "Unique TTS running"),
-              ("Free eloquence TTS is an open-source text-to-speech app for Android and Wear OS.",
-               "Unique TTS is an open-source text-to-speech app for Android and Wear OS."),
-              ("Free eloquence TTS", "Unique TTS"),
-              ("Open Eloquence Settings", "Open Unique TTS Settings"),
-              ("Eloquence Settings", "Unique TTS Settings"),
-              ("Where Eloquence audio is played", "Where Unique TTS audio is played"),
-              ("eloquence-dictionary.dict", "unique-tts-dictionary.dict"),
-              ("free-eloquence-short-forms.txt", "unique-tts-short-forms.txt"),
-              ("eloquence-audio.wav", "unique-tts-audio.wav"),
-              ("Hello from Eloquence. This is a test.", "Hello from Unique TTS. This is a test."),
-              ("Hello from Eloquence.", "Hello from Unique TTS."),
-              ("Free Eloquence is a text-to-speech app", "Unique TTS is a text-to-speech app"),
-              ("Free Eloquence is open source.", "Unique TTS is open source."),
-              ("An open-source screen reader voice for Android and Wear OS, built on the Eloquence engine and free to use.",
-               "An open-source screen reader voice for Android and Wear OS, free to use."),
-              ("Bugs or ideas? Contact on WhatsApp.", "Updates, new apps and tips on the WhatsApp channel."),
-              ("<string name=\"about_whatsapp_action\">WhatsApp</string>",
-               "<string name=\"about_whatsapp_action\">WhatsApp channel</string>"),
-              ("Join Telegram for updates and more apps.", "Ask questions and talk to other users in the WhatsApp group."),
-              ("<string name=\"about_telegram_action\">Telegram channel</string>",
-               "<string name=\"about_telegram_action\">WhatsApp group</string>"),
-              ("Email for fast reply.", "Videos and walkthroughs on YouTube."),
-              ("<string name=\"about_email_action\">Email</string>",
-               "<string name=\"about_email_action\">YouTube channel</string>"),
-          ]
-
-          text = io.open(P, encoding="utf-8").read()
-          hits = 0
-          for old, new in REPL:
-              if old in text:
-                  hits += text.count(old)
-                  text = text.replace(old, new)
-          io.open(P, "w", encoding="utf-8").write(text)
-
-          # The three contact buttons on the About screen point at his own channels.
-          K = "app/src/main/kotlin/com/unique/tts/ExternalLinks.kt"
-          if os.path.exists(K):
-              io.open(K, "w", encoding="utf-8").write(
-                  base64.b64decode(LINKS).decode("utf-8"))
-              print("Rewrote the About contact links")
-          else:
-              print("::warning::ExternalLinks.kt not found at " + K)
-
-          left = [l.strip() for l in text.splitlines() if "loquence" in l]
-          print("Rewrote %d visible strings to Unique TTS" % hits)
-          print("Lines still mentioning Eloquence: %d" % len(left))
-          for l in left:
-              print("   " + l[:160])
-          PY
-          python3 /tmp/brand.py
-      - name: Speak every emoji
-        run: |
-          cat > /tmp/emoji.py <<'PY'
-          #!/usr/bin/env python3
-          """Teach Unique TTS every emoji there is.
-
-          Emoji.kt shipped with 162 hand-written names and no support for sequences, so
-          most emoji were read out as silence or as raw characters. This replaces the
-          lookup with a table generated from the Unicode emoji list and matches the
-          longest sequence at each position, so flags, skin tones, families and keycaps
-          all get a spoken name too.
-          """
-          import io
-          import os
-          import re
-          import sys
-          import urllib.request
-
-          K = "app/src/main/kotlin/com/unique/tts/Emoji.kt"
-          TABLE = "app/src/main/kotlin/com/unique/tts/EmojiTable.kt"
-          SOURCE = "https://unicode.org/Public/emoji/latest/emoji-test.txt"
-
-
-          def fail(msg):
-              print("::error::" + msg.replace("\n", " "))
-              sys.exit(1)
-
-
-          def load_table():
-              """Return {sequence: spoken name}, or None if the list cannot be fetched."""
-              try:
-                  with urllib.request.urlopen(SOURCE, timeout=60) as response:
-                      raw = response.read().decode("utf-8")
-              except Exception as problem:  # noqa: BLE001 - the build must not die here
-                  print("::warning::could not download %s (%s)" % (SOURCE, problem))
-                  return None
-
-              row = re.compile(r"^[0-9A-Fa-f ]+;\s*fully-qualified\s*#\s*(\S+)\s+E[\d.]+\s+(.+?)\s*$")
-              table = {}
-              for line in raw.splitlines():
-                  found = row.match(line)
-                  if not found:
-                      continue
-                  sequence, name = found.group(1), found.group(2)
-                  if sequence not in table:
-                      table[sequence] = name
-                  bare = sequence.replace("\ufe0f", "")
-                  if bare and bare not in table:
-                      table[bare] = name
-              return table
-
-
-          def literal(text):
-              out = []
-              for ch in text:
-                  if ch == "\\":
-                      out.append("\\\\")
-                  elif ch == '"':
-                      out.append('\\"')
-                  elif ch == "$":
-                      out.append("\\$")
-                  else:
-                      out.append(ch)
-              return '"' + "".join(out) + '"'
-
-
-          def write_table(table):
-              keys = sorted(table, key=lambda k: (len(k), k))
-              chunks = [keys[i:i + 250] for i in range(0, len(keys), 250)]
-              body = ["package com.unique.tts", "",
-                      "// Generated from the Unicode emoji list when the app is built.",
-                      "// Do not edit by hand.", "",
-                      "internal val EMOJI_TABLE: Map<String, String> =",
-                      "    HashMap<String, String>(%d).apply {" % (len(keys) * 2)]
-              for index in range(len(chunks)):
-                  body.append("\t\tpart%03d(this)" % index)
-              body.append("    }")
-              body.append("")
-              for index, chunk in enumerate(chunks):
-                  body.append("private fun part%03d(t: HashMap<String, String>) {" % index)
-                  for key in chunk:
-                      body.append("\tt[%s] = %s" % (literal(key), literal(table[key])))
-                  body.append("}")
-                  body.append("")
-              io.open(TABLE, "w", encoding="utf-8").write("\n".join(body))
-              print("Wrote %s with %d emoji names" % (TABLE, len(keys)))
-
-
-          OLD_FIELDS = (
-              "\tprivate val BY_CHAR = HashMap<Char, String>()\n"
-              "\tprivate val BY_PAIR = HashMap<String, String>()\n"
-              "\n"
-              "\tprivate val NAMED = BooleanArray(0x10000)"
-          )
-
-          NEW_FIELDS = (
-              "\tprivate val BY_SEQ = HashMap<String, String>()\n"
-              "\n"
-              "\tprivate var MAX_LEN = 2\n"
-              "\n"
-              "\tprivate val NAMED = BooleanArray(0x10000)"
-          )
-
-          OLD_INIT = (
-              "\tinit {\n"
-              "\t\tfor ((key, name) in NAMES) {\n"
-              "\t\t\twhen (key.length) {\n"
-              "\t\t\t\t1 -> {\n"
-              "\t\t\t\t\tBY_CHAR[key[0]] = name\n"
-              "\t\t\t\t\tNAMED[key[0].code] = true\n"
-              "\t\t\t\t}\n"
-              "\t\t\t\t2 -> BY_PAIR[key] = name\n"
-              "\n"
-              "\t\t\t\telse -> error(\"an emoji name is \" + key.length + \" code units long\")\n"
-              "\t\t\t}\n"
-              "\t\t}\n"
-              "\t}"
-          )
-
-          NEW_INIT = (
-              "\tinit {\n"
-              "\t\tfor ((key, name) in NAMES) remember(key, name)\n"
-              "\t\tfor ((key, name) in EMOJI_TABLE) remember(key, name)\n"
-              "\t}\n"
-              "\n"
-              "\tprivate fun remember(key: String, name: String) {\n"
-              "\t\tif (key.isEmpty()) return\n"
-              "\t\tBY_SEQ[key] = name\n"
-              "\t\tif (key.length > MAX_LEN) MAX_LEN = key.length\n"
-              "\t\tval first = key[0].code\n"
-              "\t\tif (first < NAMED.size) NAMED[first] = true\n"
-              "\t}"
-          )
-
-          OLD_NAME = (
-              "\tprivate fun name(text: String, read: Boolean): String {\n"
-              "\t\tval out = StringBuilder(text.length + 16)\n"
-              "\t\tvar at = 0\n"
-              "\t\twhile (at < text.length) {\n"
-              "\t\t\tval c = text[at]\n"
-              "\t\t\tif (c.isHighSurrogate() && at + 1 < text.length && text[at + 1].isLowSurrogate()) {\n"
-              "\t\t\t\tval pair = BY_PAIR[text.substring(at, at + 2)]\n"
-              "\t\t\t\tif (pair == null) {\n"
-              "\t\t\t\t\tappend(out, c)\n"
-              "\t\t\t\t\tappend(out, text[at + 1])\n"
-              "\t\t\t\t} else {\n"
-              "\t\t\t\t\tappend(out, if (read) \" \" + pair + \" \" else \" \")\n"
-              "\t\t\t\t}\n"
-              "\t\t\t\tat += 2\n"
-              "\t\t\t\tcontinue\n"
-              "\t\t\t}\n"
-              "\t\t\tval known = BY_CHAR[c]\n"
-              "\t\t\tif (known == null) append(out, c) else append(out, if (read) \" \" + known + \" \" else \" \")\n"
-              "\t\t\tat++\n"
-              "\t\t}\n"
-              "\t\treturn out.toString().trim()\n"
-              "\t}"
-          )
-
-          NEW_NAME = (
-              "\tprivate fun name(text: String, read: Boolean): String {\n"
-              "\t\tval out = StringBuilder(text.length + 16)\n"
-              "\t\tvar at = 0\n"
-              "\t\twhile (at < text.length) {\n"
-              "\t\t\tval c = text[at]\n"
-              "\t\t\tif (!c.isHighSurrogate() && (c.code >= NAMED.size || !NAMED[c.code])) {\n"
-              "\t\t\t\tappend(out, c)\n"
-              "\t\t\t\tat++\n"
-              "\t\t\t\tcontinue\n"
-              "\t\t\t}\n"
-              "\t\t\tvar found: String? = null\n"
-              "\t\t\tvar used = 1\n"
-              "\t\t\tvar len = if (MAX_LEN < text.length - at) MAX_LEN else text.length - at\n"
-              "\t\t\twhile (len >= 1) {\n"
-              "\t\t\t\tval candidate = BY_SEQ[text.substring(at, at + len)]\n"
-              "\t\t\t\tif (candidate != null) {\n"
-              "\t\t\t\t\tfound = candidate\n"
-              "\t\t\t\t\tused = len\n"
-              "\t\t\t\t\tbreak\n"
-              "\t\t\t\t}\n"
-              "\t\t\t\tlen--\n"
-              "\t\t\t}\n"
-              "\t\t\tif (found == null) {\n"
-              "\t\t\t\tappend(out, c)\n"
-              "\t\t\t\tat++\n"
-              "\t\t\t} else {\n"
-              "\t\t\t\tappend(out, if (read) \" \" + found + \" \" else \" \")\n"
-              "\t\t\t\tat += used\n"
-              "\t\t\t}\n"
-              "\t\t}\n"
-              "\t\treturn out.toString().trim()\n"
-              "\t}"
-          )
-
-
-          def main():
-              if not os.path.exists(K):
-                  fail(K + " is missing from the rebuilt tree")
-
-              table = load_table()
-              if not table:
-                  io.open(TABLE, "w", encoding="utf-8").write(
-                      "package com.unique.tts\n\n"
-                      "internal val EMOJI_TABLE: Map<String, String> = emptyMap()\n")
-                  print("::warning::no emoji list available, so the app keeps its built-in names")
-              else:
-                  write_table(table)
-
-              text = io.open(K, encoding="utf-8").read()
-              for old, new, label in ((OLD_FIELDS, NEW_FIELDS, "fields"),
-                                      (OLD_INIT, NEW_INIT, "init"),
-                                      (OLD_NAME, NEW_NAME, "name")):
-                  if old not in text:
-                      fail("Emoji.kt did not contain the %s block this script rewrites" % label)
-                  text = text.replace(old, new, 1)
-              io.open(K, "w", encoding="utf-8").write(text)
-              print("Rewrote Emoji.kt to match whole emoji sequences")
-
-
-          main()
-          PY
-          python3 /tmp/emoji.py
-
-      - name: Make the scripts runnable
-        run: |
-          set -euo pipefail
-          chmod +x gradlew native/build-native.sh
-          echo "Gradle wrapper: $(./gradlew --version 2>/dev/null | grep -m1 Gradle || echo unknown)"
-
-      - name: Build the APK
-        run: |
-          set -uo pipefail
-          export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:?the NDK path was not set}"
-          mkdir -p out
-          if ./gradlew assembleRelease --console=plain; then
-            cp app/build/outputs/apk/release/*.apk out/ 2>/dev/null || true
-          else
-            echo "::warning::The release build failed. Building a debug APK instead, so you still get something installable."
-            ./gradlew assembleDebug --console=plain || true
-            cp app/build/outputs/apk/debug/*.apk out/ 2>/dev/null || true
-          fi
-          ls -l out || true
-          if ! ls out/*.apk > /dev/null 2>&1; then
-            {
-              echo "### The build failed"
-              echo ""
-              echo "No APK was produced. The red steps above say why."
-              echo "Open the step called \"Build the APK\" and copy the last lines that start with 'e:' or 'FAILURE'."
-            } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::No APK was produced. See the build log above."
-            exit 1
-          fi
-
-      - name: Give the APK one clear name
-        run: |
-          set -euo pipefail
-          apk="$(ls out/*.apk | head -1)"
-          cp "$apk" out/Unique-TTS.apk
-          size="$(du -h out/Unique-TTS.apk | cut -f1)"
-          {
-            echo "### APK ready"
-            echo ""
-            echo "| | |"
-            echo "|---|---|"
-            echo "| File | Unique-TTS.apk |"
-            echo "| Size | $size |"
-            echo "| Package | com.unique.tts |"
-            echo ""
-            echo "Download it from the Releases page:"
-            echo "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/Unique-TTS.apk"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Keep the APK as a workflow artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: Unique-TTS-apk
-          path: out/Unique-TTS.apk
-          if-no-files-found: error
-
-      - name: Put the APK on the Releases page
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tag=apk
-          title="Unique TTS 1.6"
-          notes="Built automatically from this repository by GitHub Actions."
-          if gh release view "$tag" > /dev/null 2>&1; then
-            gh release upload "$tag" out/Unique-TTS.apk --clobber
-            gh release edit "$tag" --title "$title" --notes "$notes"
-          else
-            gh release create "$tag" out/Unique-TTS.apk --title "$title" --notes "$notes" --target "$GITHUB_SHA"
-          fi
-          echo "Direct download link: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/Unique-TTS.apk"
+           #!/usr/bin/env python3
+          """Rewrite the app's own name ever
