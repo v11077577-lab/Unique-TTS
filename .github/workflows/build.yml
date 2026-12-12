@@ -771,7 +771,13 @@ jobs:
           set -uo pipefail
           export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:?the NDK path was not set}"
           mkdir -p out
-          if ./gradlew assembleRelease --console=plain; then
+          # Two ABIs, not three. The engine is about 37 MB of language tables per ABI, so
+          # arm64-v8a plus armeabi-v7a covers every phone this app is installed on and
+          # leaves x86_64 (emulators and Intel Chromebooks) out. That is what takes the
+          # APK under GitHub's 100 MB per-file limit, so the website can serve the file
+          # itself and a WhatsApp in-app browser can download it. Every voice and every
+          # feature stays; only the emulator ABI goes.
+          if ./gradlew assembleRelease -Pevvdroid.abis=arm64-v8a,armeabi-v7a --console=plain; then
             cp app/build/outputs/apk/release/*.apk out/ 2>/dev/null || true
           else
             echo "::warning::The release build failed. Building a debug APK instead, so you still get something installable."
