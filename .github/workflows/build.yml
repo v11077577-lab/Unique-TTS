@@ -828,7 +828,7 @@ jobs:
         run: |
           set -euo pipefail
           tag=apk
-          title="Hidden TTS 2.1.1"
+          title="Hidden TTS 2.2.0"
           notes="Built automatically from this repository by GitHub Actions."
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release upload "$tag" out/Unique-TTS.apk --clobber
