@@ -19,6 +19,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Put this build on the Releases page. Left off, the APK stays a private artifact for testing."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -811,8 +816,9 @@ jobs:
             echo "| Size | $size |"
             echo "| Package | com.unique.tts |"
             echo ""
-            echo "Download it from the Releases page:"
-            echo "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/Unique-TTS.apk"
+            echo "This build is a private artifact: download it from the Artifacts section"
+            echo "of this run (GitHub login needed). Nothing was published to the Releases"
+            echo "page. To publish it, dispatch this workflow by hand with publish ticked."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the APK as a workflow artifact
@@ -822,7 +828,77 @@ jobs:
           path: out/Unique-TTS.apk
           if-no-files-found: error
 
+      # The build step falls back to a debug APK if the release build fails, and a debug APK
+      # cannot be installed over the one already on his phone. So the file is checked here:
+      # the version the project says, the app id, the signing key his phone already trusts,
+      # the neural library inside it, and that it is not a debug build.
+      - name: Check the APK before anyone gets it
+        run: |
+          set -euo pipefail
+          apk="$(ls out/*.apk | head -1)"
+          echo "Checking $apk"
+          bt="$(ls -d "${ANDROID_HOME}"/build-tools/* 2>/dev/null | sort -V | tail -1)"
+          if [ -x "$bt/aapt2" ]; then
+            badging="$("$bt/aapt2" dump badging "$apk")"
+          else
+            badging="$("$bt/aapt" dump badging "$apk")"
+          fi
+          echo "$badging" | grep -E "^package:|^sdkVersion:|^targetSdkVersion:" || true
+
+          want_code="$(sed -n 's/.*versionCode *= *\([0-9]*\).*/\1/p' app/build.gradle.kts | head -1)"
+          want_name="$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)"
+          got_name="$(printf '%s\n' "$badging" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)"
+          got_code="$(printf '%s\n' "$badging" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)"
+          got_vname="$(printf '%s\n' "$badging" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)"
+
+          if [ "$got_name" != "com.unique.tts" ]; then
+            echo "::error::The APK is $got_name, not com.unique.tts."
+            exit 1
+          fi
+          if [ "$got_code" != "$want_code" ] || [ "$got_vname" != "$want_name" ]; then
+            echo "::error::The APK says $got_vname ($got_code) but the project says $want_name ($want_code)."
+            exit 1
+          fi
+          if printf '%s\n' "$badging" | grep -q "^application-debuggable"; then
+            echo "::error::This is a debug build. The release build failed, so this must not be handed out."
+            exit 1
+          fi
+
+          "$bt/apksigner" verify --print-certs "$apk" > /tmp/certs.txt 2>&1 || true
+          if ! grep -qi "bdf9dea09fea6056eda1739fa310e48e198d731fb54bacd01b14a3c185ae2a02" /tmp/certs.txt; then
+            echo "::error::The APK is not signed by the key the app has been signed with, so it cannot install over the one on his phone."
+            grep -i "certificate SHA-256" /tmp/certs.txt || true
+            exit 1
+          fi
+
+          if ! unzip -l "$apk" | grep -q "lib/arm64-v8a/libsherpa-onnx-jni.so"; then
+            echo "::error::The neural voice library is not inside the APK."
+            exit 1
+          fi
+          size="$(stat -c%s "$apk")"
+          if [ "$size" -gt 100000000 ]; then
+            echo "::error::The APK is $size bytes, over GitHub's 100 MB limit for one file."
+            exit 1
+          fi
+          echo "APK checks passed: com.unique.tts $got_vname ($got_code), release signed, neural library inside, $size bytes."
+          {
+            echo ""
+            echo "### APK checks passed"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| App id | $got_name |"
+            echo "| Version | $got_vname ($got_code) |"
+            echo "| Signed by the app's own key | yes |"
+            echo "| Neural library inside | yes |"
+            echo "| Size | $size bytes |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # A push to main builds the APK and keeps it as a private artifact, so a build can be
+      # tested before anyone else can get it. Publishing is a separate, deliberate act: run
+      # this workflow by hand from the Actions tab with publish ticked.
       - name: Put the APK on the Releases page
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
